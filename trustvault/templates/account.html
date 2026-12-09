@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set heading = "Sign in" if mode == "login" else "Create an account" %}
+{% block title %}{{ heading }} · TrustVault{% endblock %}
+{% block body %}
+<section class="panel narrow">
+  <h1>{{ heading }}</h1>
+  {% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
+  <form class="fields" action="/{{ mode }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Email
+      <input type="email" name="email" autocomplete="username" maxlength="254" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" maxlength="128" required
+             autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}"
+             {% if mode == 'signup' %}minlength="12" aria-describedby="password-hint"{% endif %}>
+    </label>
+    {% if mode == "signup" %}<small id="password-hint">Use at least 12 characters.</small>{% endif %}
+    <button type="submit">{{ heading }}</button>
+  </form>
+  {% if mode == "login" %}
+  <p>New here? <a href="/signup">Create an account</a></p>
+  {% else %}
+  <p>Already registered? <a href="/login">Sign in</a></p>
+  {% endif %}
+</section>
+{% endblock %}

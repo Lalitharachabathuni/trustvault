@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · TrustVault{% endblock %}
+{% block body %}
+<a class="crumb" href="/">My documents</a>
+<h1 class="content-top">{{ title }}</h1>
+<section class="panel">
+  {% if verification.valid %}
+    <span class="badge">Chain verified</span>
+  {% else %}
+    <span class="badge error-badge">Chain broken at entry {{ verification.first_broken_seq }}</span>
+  {% endif %}
+  <p class="hash">Last verified hash <code>{{ verification.head }}</code></p>
+  <p><a href="/audit/verify">View verification JSON</a></p>
+  {% if entries %}
+  <div class="table-wrap" role="region" aria-label="Audit entries" tabindex="0">
+    <table>
+      <caption>Audit entries, newest first</caption>
+      <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Action</th><th scope="col">Document</th>
+        <th scope="col">Actor ID</th><th scope="col">Target ID</th><th scope="col">Outcome</th></tr></thead>
+      <tbody>
+      {% for entry in entries %}
+      <tr><td><time datetime="{{ entry.ts.isoformat() }}">{{ entry.ts | utc }}</time></td>
+        <td>{{ entry.action }}</td><td>{{ entry.doc_title or "—" }}</td>
+        <td>{{ entry.actor_id or "—" }}</td><td>{{ entry.target_user_id or "—" }}</td>
+        <td>{{ entry.outcome | capitalize }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if next_before %}<p><a href="?before={{ next_before }}">Older entries</a></p>{% endif %}
+  {% else %}<p class="muted">No entries match this view.</p>{% endif %}
+</section>
+{% endblock %}

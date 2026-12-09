@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My documents · TrustVault{% endblock %}
+{% block body %}
+<h1>My documents</h1>
+<p class="identity muted">{{ user.email }}</p>
+<div class="layout">
+  <div class="stack">
+    <section class="panel">
+      <h2>Owned by me</h2>
+      {% if owned %}
+      <ul class="list">
+        {% for doc in owned %}
+        <li><div><a class="file-name" href="/documents/{{ doc.id }}">{{ doc.title }}</a>
+          <small>{{ doc.filename }}</small></div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">Your uploads will appear here.</p>{% endif %}
+    </section>
+    <section class="panel">
+      <h2>Shared with me</h2>
+      {% if shared %}
+      <ul class="list">
+        {% for doc, level in shared %}
+        <li><div><a class="file-name" href="/documents/{{ doc.id }}">{{ doc.title }}</a>
+          <small>{{ doc.filename }}</small></div><span class="badge">{{ level | capitalize }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">You have no shared documents.</p>{% endif %}
+    </section>
+    {% if user.is_admin %}
+    <section class="panel">
+      <h2>Admin access management</h2>
+      {% if managed %}
+      <ul class="list">
+        {% for doc in managed %}
+        <li><span class="file-name">{{ doc.title }}</span>
+          <a href="/documents/{{ doc.id }}/manage">Manage access</a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">There are no documents to manage.</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+  <aside>
+    <section class="panel">
+      <h2>Upload a document</h2>
+      <p class="muted">Uploads are private until you share them.</p>
+      <form class="fields" action="/documents" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Title <input name="title" maxlength="120" required></label>
+        <label>File <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.zip"
+                           aria-describedby="file-hint" required></label>
+        <small id="file-hint">PDF, PNG, JPG, TXT or ZIP. Up to 10 MiB.</small>
+        <button type="submit">Upload document</button>
+      </form>
+    </section>
+  </aside>
+</div>
+{% endblock %}
