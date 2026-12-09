@@ -26,4 +26,7 @@ class Settings:
         secure = os.getenv("SECURE_COOKIES", "true").lower()
         if secure not in {"true", "false"}:
             raise ValueError("SECURE_COOKIES must be true or false")
-        return cls(database_url(os.environ["DATABASE_URL"]), secret, secure)
+        # Neon CLI env pulls refresh DATABASE_URL with the provisioning role.
+        # A linked checkout must use the separately provisioned runtime login.
+        key = "TRUSTVAULT_DATABASE_URL" if os.getenv("NEON_BRANCH_ID") else "DATABASE_URL"
+        return cls(database_url(os.environ[key]), secret, secure == "true")

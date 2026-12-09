@@ -1,0 +1,11 @@
+{
+  "name": "trustvault",
+  "private": true,
+  "scripts": {
+    "build": "python -m compileall -q -f trustvault migrations && python -m pip check"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21"
+  }
+}
