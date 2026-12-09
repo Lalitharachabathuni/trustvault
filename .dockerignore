@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!trustvault/
+!trustvault/**
+!migrations/
+!migrations/**
+!alembic.ini
+**/__pycache__
