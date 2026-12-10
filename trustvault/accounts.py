@@ -57,7 +57,7 @@ def register(db, email, password):
             created_at=datetime.now(timezone.utc),
         )
         .on_conflict_do_nothing(index_elements=[User.email])
-        .returning(User.id)
+        .returning(User)
     )
     return db.scalar(query)
 

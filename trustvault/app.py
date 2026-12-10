@@ -161,6 +161,12 @@ def create_app(settings=None, engine=None):
     def account_form(request: Request):
         return render(request, "account.html", mode=request.url.path.strip("/"))
 
+    def signed_in_response(request, db, user):
+        response = redirect("/vault")
+        set_cookie(request, response, "tv-session", new_session(db, user, session_id(request)))
+        clear_cookie(request, response, "tv-csrf")
+        return response
+
     @app.post("/login")
     def login(request: Request, db: Session = Db, form=Depends(form_fields)):
         email = email_address(form_text(form, "email"))
@@ -174,11 +180,7 @@ def create_app(settings=None, engine=None):
         else:
             user = authenticate(db, email if valid_email(email) else "", password)
             status, reason = (303, None) if user else (401, "credentials")
-        response = None
-        if user:
-            response = redirect("/vault")
-            set_cookie(request, response, "tv-session", new_session(db, user, session_id(request)))
-            clear_cookie(request, response, "tv-csrf")
+        response = signed_in_response(request, db, user) if user else None
         write_audit(db, "login", status, actor=user, reason=reason)
         db.commit()
         if response:
@@ -196,7 +198,12 @@ def create_app(settings=None, engine=None):
         available = take_attempt(db, "signup", client)
         valid = valid_email(email) and 12 <= len(password) <= 128
         if available and valid:
-            register(db, email, password)
+            user = register(db, email, password)
+            if user is not None:
+                response = signed_in_response(request, db, user)
+                write_audit(db, "login", 303, actor=user, reason="signup")
+                db.commit()
+                return response
         db.commit()
         if not available:
             raise HTTPException(429)

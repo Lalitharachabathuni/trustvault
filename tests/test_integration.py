@@ -352,8 +352,17 @@ def test_signup_login_generic_error_and_rate_limit(lab):
     token = csrf(client, "/signup")
     email = f"{prefix}-new@example.test"
     data = {"csrf": token, "email": email, "password": PASSWORD}
-    assert client.post("/signup", data=data, follow_redirects=False).status_code == 303
-    assert client.post("/signup", data=data, follow_redirects=False).status_code == 303
+    created = client.post("/signup", data=data, follow_redirects=False)
+    assert created.status_code == 303 and created.headers["location"] == "/vault"
+    vault = client.get("/vault")
+    assert vault.status_code == 200 and email in vault.text
+
+    client.cookies.clear()
+    data["csrf"] = csrf(client, "/signup")
+    duplicate = client.post("/signup", data={**data, "password": "another valid password"},
+                            follow_redirects=False)
+    assert duplicate.status_code == 303 and duplicate.headers["location"] == "/login"
+    assert client.get("/vault").status_code == 401
     for email in (email, "missing@example.test", "' OR 1=1 --@example.test"):
         rejected = client.post(
             "/login", data={**data, "email": email, "password": "wrong password"}
