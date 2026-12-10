@@ -129,3 +129,23 @@ button:active,.button:active {transform:translateY(1px)}
 thead {background:#edf0fc}.layout aside .panel {border-top:4px solid var(--brand)}
 @media(max-width:720px){.hero,.account-grid {grid-template-columns:1fr}.hero-art {padding:1.25rem}.hero-art .instrument {width:min(42vw,185px)}.account-art {padding:1rem}.account-art .instrument {width:90px}.features {grid-template-columns:1fr}.features article {display:grid;grid-template-columns:auto 1fr;column-gap:1rem}.features article>span {grid-row:span 2;margin:0}.features h2,.features p {grid-column:2}.nav {gap:.6rem}.nav-links {flex-wrap:wrap}.nav-links .button {padding:.5rem .65rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after {animation:none!important;transition:none!important}}
+
+.wrap {width:min(1560px,calc(100% - clamp(1.25rem,4vw,4.5rem)))}
+.hero-copy {padding:clamp(1.4rem,3.5vw,3.6rem)}
+.permission-box {padding:clamp(1.3rem,3vw,3rem);align-self:stretch;display:grid;align-content:center;background:linear-gradient(125deg,#344fa5,#233775);color:white}
+.permission-box>p {margin:.5rem 0 1rem}
+.explorer {min-width:0;margin:0;padding:1rem;border:1px solid #8195ce;border-radius:1rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.explorer legend {padding:0 .4rem;color:#e1e9ff;font-size:.85rem}
+.explorer input {position:absolute;opacity:0;width:1px;height:1px}
+.explorer label {border:1px solid #8e9fcf;border-radius:2rem;padding:.4rem .75rem;font-size:.88rem;cursor:pointer}
+.explorer input:checked+label {color:#16284e;background:#defb99;border-color:#defb99}
+.explorer input:focus-visible+label {outline:3px solid white;outline-offset:2px}
+.explorer .permission-result {display:none;order:1;flex-basis:100%;margin:.4rem 0 0;padding:1rem;border-radius:.65rem;background:#16285b;color:white}
+.explorer input:checked+label+.permission-result {display:block}
+.home-tools {display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.home-tools details {border-bottom:1px solid var(--line);padding:.75rem 0}
+summary {cursor:pointer;font-weight:650}
+details p {color:var(--muted);margin:.5rem 0 0}
+.searchbar {display:flex;align-items:end;flex-wrap:wrap;gap:.85rem;margin-bottom:1rem}
+.searchbar label:first-child {flex:2 1 15rem}.searchbar label:nth-child(2){flex:1 1 10rem}
+@media(max-width:720px){.home-tools{grid-template-columns:1fr}.permission-box{padding:1rem}}

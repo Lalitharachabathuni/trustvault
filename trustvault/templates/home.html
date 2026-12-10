@@ -4,17 +4,29 @@
 <section class="hero">
   <div class="hero-copy">
     <h1>Share files.<br><em>Keep control.</em></h1>
-    <p>Give people access to the documents they need. Choose who can preview, who can download, and when access ends.</p>
-    <div class="actions">
-      {% if user %}<a class="button" href="/vault">Open my vault <span aria-hidden="true">↗</span></a>
-      {% else %}<a class="button" href="/signup">Create your vault <span aria-hidden="true">↗</span></a><a class="button secondary" href="/login">Sign in</a>{% endif %}
-    </div>
+    <p>Choose who can open a document, what they can do with it, and when their access ends.</p>
+    <div class="actions">{% if user %}<a class="button" href="/vault">Open my vault ↗</a>{% else %}<a class="button" href="/signup">Create your vault ↗</a><a class="button secondary" href="/login">Sign in</a>{% endif %}</div>
   </div>
-  <div class="hero-art" aria-hidden="true">{% include "vault-art.html" %}</div>
+  <div class="permission-box">
+    <h2>Permission explorer</h2><p>Choose a setting to see what a recipient can do.</p>
+    <fieldset class="explorer"><legend>Recipient permission</legend>
+    {% for name,detail in [('Private','Only the owner can preview or download this file.'),('View','The recipient can preview supported files. Direct downloads are blocked.'),('Download','The recipient can preview supported files and save a copy.'),('Revoked','Previously shared links stop working on the next request. Copies already downloaded remain with the recipient.')] %}
+      <input type="radio" id="perm-{{ loop.index }}" name="permission" {% if loop.first %}checked{% endif %}>
+      <label for="perm-{{ loop.index }}">{{ name }}</label>
+      <p class="permission-result">{{ detail }}</p>
+    {% endfor %}
+    </fieldset>
+  </div>
 </section>
-<section class="features" aria-label="Vault features">
-  <article><span aria-hidden="true">▤</span><h2>Private uploads</h2><p>Keep files in your vault until you choose a recipient.</p></article>
-  <article><span aria-hidden="true">⌁</span><h2>Access on your terms</h2><p>Allow previews or downloads. Revoke access whenever you need.</p></article>
-  <article><span aria-hidden="true">◎</span><h2>Document history</h2><p>See who accessed a file and verify its audit trail.</p></article>
-</section>
+<div class="home-tools">
+<section class="panel"><h2>File compatibility</h2><p class="muted">Up to 10 MiB per upload.</p>
+<table><thead><tr><th>File type</th><th>In the vault</th></tr></thead><tbody>
+<tr><td>PDF documents</td><td>Inline preview</td></tr><tr><td>PNG &amp; JPEG images</td><td>Image preview</td></tr>
+<tr><td>UTF-8 text</td><td>Text preview</td></tr><tr><td>ZIP archives</td><td>File details and permitted downloads</td></tr></tbody></table></section>
+<section class="panel"><h2>Sharing guide</h2>
+<details open><summary>How do I share a file?</summary><p>Open an uploaded document, enter a registered recipient’s email under Manage sharing, choose a permission, and save access.</p></details>
+<details><summary>Where do shared files appear?</summary><p>Sign in and open Shared with me in your vault. Each file shows the permission granted by its owner.</p></details>
+<details><summary>How do I revoke access?</summary><p>Open the document, find the recipient under Manage sharing, and select Revoke.</p></details>
+<details><summary>Where can I check activity?</summary><p>Open Document audit from the file details to review access events for that document.</p></details></section>
+</div>
 {% endblock %}

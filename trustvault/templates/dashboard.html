@@ -3,10 +3,17 @@
 {% block body %}
 <h1>My documents</h1>
 <p class="identity muted">{{ user.email }}</p>
+<form class="searchbar panel" action="/vault" method="get">
+  <label>Find a document<input type="search" name="q" value="{{ q }}" placeholder="Title or filename"></label>
+  <label>Library<select name="scope">{% for value, label in [('all','All documents'),('owned','Owned by me'),('shared','Shared with me')] %}
+  <option value="{{ value }}" {% if scope == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button>Search</button>{% if q or scope != 'all' %}<a href="/vault">Clear filters</a>{% endif %}
+</form>
 <div class="layout">
   <div class="stack">
+    {% if scope != "shared" %}
     <section class="panel">
-      <h2>Owned by me</h2>
+      <h2>Owned by me <span class="badge">{{ owned_count }} total</span></h2>
       {% if owned %}
       <ul class="list">
         {% for doc in owned %}
@@ -14,10 +21,11 @@
           <small>{{ doc.filename }}</small></div></li>
         {% endfor %}
       </ul>
-      {% else %}<p class="muted">Your uploads will appear here.</p>{% endif %}
+      {% else %}<p class="muted">{{ "No matching uploads." if q else "Your uploads will appear here." }}</p>{% endif %}
     </section>
+    {% endif %}{% if scope != "owned" %}
     <section class="panel">
-      <h2>Shared with me</h2>
+      <h2>Shared with me <span class="badge">{{ shared_count }} total</span></h2>
       {% if shared %}
       <ul class="list">
         {% for doc, level in shared %}
@@ -25,8 +33,9 @@
           <small>{{ doc.filename }}</small></div><span class="badge">{{ level | capitalize }}</span></li>
         {% endfor %}
       </ul>
-      {% else %}<p class="muted">You have no shared documents.</p>{% endif %}
+      {% else %}<p class="muted">{{ "No matching shared files." if q else "You have no shared documents." }}</p>{% endif %}
     </section>
+    {% endif %}
     {% if user.is_admin %}
     <section class="panel">
       <h2>Admin access management</h2>

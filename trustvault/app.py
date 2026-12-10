@@ -228,7 +228,7 @@ def create_app(settings=None, engine=None):
         return render(request, "home.html", user=user)
 
     @app.get("/vault")
-    def dashboard(request: Request, db: Session = Db, user=Depends(require_user)):
+    def dashboard(request: Request, q: str = "", scope: str = "all", db: Session = Db, user=Depends(require_user)):
         query = select(Document).where(Document.deleted_at.is_(None))
         owned = db.scalars(
             query.where(Document.owner_id == user.id).order_by(Document.created_at.desc())
@@ -254,8 +254,17 @@ def create_app(settings=None, engine=None):
             if user.is_admin
             else []
         )
+        term = q.strip().casefold()
+        def matches(doc):
+            return term in doc.title.casefold() or term in doc.filename.casefold()
+
+        if scope not in {"all", "owned", "shared"}:
+            scope = "all"
         return render(
-            request, "dashboard.html", user=user, owned=owned, shared=shared, managed=managed
+            request, "dashboard.html", user=user, q=q, scope=scope,
+            owned_count=len(owned), shared_count=len(shared),
+            owned=[doc for doc in owned if matches(doc)],
+            shared=[row for row in shared if matches(row[0])], managed=managed
         )
 
     @app.post("/documents")
