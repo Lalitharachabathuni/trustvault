@@ -2,7 +2,8 @@
 {% set heading = "Sign in" if mode == "login" else "Create an account" %}
 {% block title %}{{ heading }} · TrustVault{% endblock %}
 {% block body %}
-<section class="panel narrow">
+<div class="account-grid"><aside class="account-art" aria-hidden="true">{% include "vault-art.html" %}</aside>
+<section class="panel account-panel">
   <h1>{{ heading }}</h1>
   {% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
   <form class="fields" action="/{{ mode }}" method="post">
@@ -23,5 +24,5 @@
   {% else %}
   <p>Already registered? <a href="/login">Sign in</a></p>
   {% endif %}
-</section>
+</section></div>
 {% endblock %}

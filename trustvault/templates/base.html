@@ -11,16 +11,18 @@
 <body>
   <header class="masthead">
     <nav class="nav wrap" aria-label="Main navigation">
-      <a class="brand" href="{{ '/' if user else '/login' }}">Trust<span>Vault</span></a>
+      <a class="brand" href="/"><i class="brand-mark" aria-hidden="true"></i>Trust<span>Vault</span></a>
       {% if user %}
       <div class="nav-links">
-        <a href="/">Documents</a>
+        <a href="/vault">Documents</a>
         <a href="/audit">Audit log</a>
         <form action="/logout" method="post">
           <input type="hidden" name="csrf" value="{{ csrf }}">
           <button class="outline" type="submit">Sign out</button>
         </form>
       </div>
+      {% else %}
+      <div class="nav-links"><a href="/login">Sign in</a><a class="button" href="/signup">Create account</a></div>
       {% endif %}
     </nav>
   </header>

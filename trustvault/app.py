@@ -176,7 +176,7 @@ def create_app(settings=None, engine=None):
             status, reason = (303, None) if user else (401, "credentials")
         response = None
         if user:
-            response = redirect("/")
+            response = redirect("/vault")
             set_cookie(request, response, "tv-session", new_session(db, user, session_id(request)))
             clear_cookie(request, response, "tv-csrf")
         write_audit(db, "login", status, actor=user, reason=reason)
@@ -224,6 +224,10 @@ def create_app(settings=None, engine=None):
         return response
 
     @app.get("/")
+    def home(request: Request, user=Depends(current_user)):
+        return render(request, "home.html", user=user)
+
+    @app.get("/vault")
     def dashboard(request: Request, db: Session = Db, user=Depends(require_user)):
         query = select(Document).where(Document.deleted_at.is_(None))
         owned = db.scalars(
@@ -432,7 +436,7 @@ def create_app(settings=None, engine=None):
             access.document.deleted_at = datetime.now(timezone.utc)
             status = 303
         record_access(db, "delete", access, status)
-        return redirect("/")
+        return redirect("/vault")
 
     def audit_page(request, db, user, query, title, before):
         if before is not None:

@@ -42,7 +42,7 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def csrf(client, page="/"):
+def csrf(client, page="/vault"):
     return TOKEN_RE.search(client.get(page).text)[1]
 
 
@@ -153,6 +153,7 @@ def seed(admin, actors, state):
 def test_route_coverage():
     app = routes.create_app(Settings("postgresql+psycopg://x:x@localhost/x", "x" * 64))
     public = {
+        ("GET", "/"),
         ("GET", "/healthz"),
         ("GET", "/login"),
         ("GET", "/signup"),
@@ -246,7 +247,7 @@ def test_share_upgrade_revoke_and_delete(lab):
         ).status_code
         == 303
     )
-    assert f"Vault {ident}" in viewer.get("/").text
+    assert f"Vault {ident}" in viewer.get("/vault").text
     assert viewer.get(f"{url}/preview").content == b"hello"
     assert viewer.get(f"{url}/download").status_code == 403
     assert (
@@ -261,7 +262,7 @@ def test_share_upgrade_revoke_and_delete(lab):
     assert owner.post(f"{url}/revoke", data=form, follow_redirects=False).status_code == 303
     assert viewer.get(f"{url}/preview").status_code == 404
     assert viewer.get(f"{url}/download").status_code == 404
-    assert f"Vault {ident}" not in viewer.get("/").text
+    assert f"Vault {ident}" not in viewer.get("/vault").text
     assert (
         owner.post(f"{url}/delete", data={"csrf": owner_csrf}, follow_redirects=False).status_code
         == 303
@@ -325,14 +326,14 @@ def test_session_rotation_expiry_and_logout(lab):
     assert current != old
     with TestClient(owner.app, base_url="https://testserver") as stale:
         stale.cookies.set(cookie, old)
-        assert stale.get("/").status_code == 401
+        assert stale.get("/vault").status_code == 401
         stale.cookies.set(cookie, ("A" if current[0] != "A" else "B") + current[1:])
-        assert stale.get("/").status_code == 401
+        assert stale.get("/vault").status_code == 401
     assert (
         owner.post("/logout", data={"csrf": csrf(owner)}, follow_redirects=False).status_code == 303
     )
     owner.cookies.set(cookie, current, domain="testserver.local", path="/")
-    assert owner.get("/").status_code == 401
+    assert owner.get("/vault").status_code == 401
     viewer = clients["view"]
     with admin.begin() as connection:
         connection.execute(
@@ -341,7 +342,7 @@ def test_session_rotation_expiry_and_logout(lab):
             ),
             {"hash": digest(viewer.cookies.get(cookie))},
         )
-    assert viewer.get("/").status_code == 401
+    assert viewer.get("/vault").status_code == 401
 
 
 def test_signup_login_generic_error_and_rate_limit(lab):

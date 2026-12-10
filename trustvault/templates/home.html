@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}TrustVault · Private document sharing{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Share files.<br><em>Keep control.</em></h1>
+    <p>Give people access to the documents they need. Choose who can preview, who can download, and when access ends.</p>
+    <div class="actions">
+      {% if user %}<a class="button" href="/vault">Open my vault <span aria-hidden="true">↗</span></a>
+      {% else %}<a class="button" href="/signup">Create your vault <span aria-hidden="true">↗</span></a><a class="button secondary" href="/login">Sign in</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">{% include "vault-art.html" %}</div>
+</section>
+<section class="features" aria-label="Vault features">
+  <article><span aria-hidden="true">▤</span><h2>Private uploads</h2><p>Keep files in your vault until you choose a recipient.</p></article>
+  <article><span aria-hidden="true">⌁</span><h2>Access on your terms</h2><p>Allow previews or downloads. Revoke access whenever you need.</p></article>
+  <article><span aria-hidden="true">◎</span><h2>Document history</h2><p>See who accessed a file and verify its audit trail.</p></article>
+</section>
+{% endblock %}
