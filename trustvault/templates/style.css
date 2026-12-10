@@ -149,3 +149,6 @@ details p {color:var(--muted);margin:.5rem 0 0}
 .searchbar {display:flex;align-items:end;flex-wrap:wrap;gap:.85rem;margin-bottom:1rem}
 .searchbar label:first-child {flex:2 1 15rem}.searchbar label:nth-child(2){flex:1 1 10rem}
 @media(max-width:720px){.home-tools{grid-template-columns:1fr}.permission-box{padding:1rem}}
+
+.home-tools {grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.home-tools .permission-box {border-radius:1.15rem;padding:clamp(1.1rem,2vw,2rem);align-content:start}

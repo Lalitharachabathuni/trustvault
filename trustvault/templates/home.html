@@ -7,7 +7,10 @@
     <p>Choose who can open a document, what they can do with it, and when their access ends.</p>
     <div class="actions">{% if user %}<a class="button" href="/vault">Open my vault ↗</a>{% else %}<a class="button" href="/signup">Create your vault ↗</a><a class="button secondary" href="/login">Sign in</a>{% endif %}</div>
   </div>
-  <div class="permission-box">
+  <div class="hero-art" aria-hidden="true">{% include "vault-art.html" %}</div>
+</section>
+<div class="home-tools">
+<section class="permission-box">
     <h2>Permission explorer</h2><p>Choose a setting to see what a recipient can do.</p>
     <fieldset class="explorer"><legend>Recipient permission</legend>
     {% for name,detail in [('Private','Only the owner can preview or download this file.'),('View','The recipient can preview supported files. Direct downloads are blocked.'),('Download','The recipient can preview supported files and save a copy.'),('Revoked','Previously shared links stop working on the next request. Copies already downloaded remain with the recipient.')] %}
@@ -15,10 +18,7 @@
       <label for="perm-{{ loop.index }}">{{ name }}</label>
       <p class="permission-result">{{ detail }}</p>
     {% endfor %}
-    </fieldset>
-  </div>
-</section>
-<div class="home-tools">
+    </fieldset></section>
 <section class="panel"><h2>File compatibility</h2><p class="muted">Up to 10 MiB per upload.</p>
 <table><thead><tr><th>File type</th><th>In the vault</th></tr></thead><tbody>
 <tr><td>PDF documents</td><td>Inline preview</td></tr><tr><td>PNG &amp; JPEG images</td><td>Image preview</td></tr>
