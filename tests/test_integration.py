@@ -1,16 +1,17 @@
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from itertools import count, product
 from secrets import token_urlsafe
 from threading import Event
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -476,3 +477,59 @@ def test_failed_audit_rolls_back_document_change(lab, monkeypatch):
     with Session(engine) as db:
         assert db.get(Document, ident).deleted_at is None
         assert db.scalar(select(Audit).where(Audit.document_id == ident)) is None
+
+
+def test_one_audit_entry_per_security_action(lab):
+    clients, actors, prefix, engine, _ = lab
+    owner, viewer = clients["anonymous"], clients["view"]
+    document_id = None
+
+    @contextmanager
+    def entry(action, actor, status, target=None):
+        with Session(engine) as db:
+            previous = db.scalar(select(func.max(Audit.seq))) or 0
+        started = now()
+        yield
+        finished = now()
+        with Session(engine) as db:
+            row = db.scalars(select(Audit).where(Audit.seq > previous)).one()
+            assert row.seq == previous + 1
+            assert started <= row.ts <= finished
+            assert (row.action, row.actor_id, row.document_id) == (action, actor, document_id)
+            assert row.target_user_id == target
+            assert row.outcome == ("allowed" if status < 400 else "denied")
+            assert row.detail["status"] == status
+
+    credentials = {"email": f"{prefix}-owner@example.test", "csrf": csrf(owner, "/login")}
+    with entry("login", None, 401):
+        assert owner.post("/login", data={**credentials, "password": "incorrect"}).status_code == 401
+    with entry("login", actors["owner"], 303):
+        response = owner.post("/login", data={**credentials, "password": PASSWORD},
+                              follow_redirects=False)
+        assert response.status_code == 303
+    form = {"csrf": csrf(owner), "title": "Audit test"}
+    with entry("upload", actors["owner"], 400):
+        assert owner.post("/documents", data=form).status_code == 400
+    with entry("upload", actors["owner"], 303):
+        response = owner.post("/documents", data=form, files={"file": ("test.txt", b"hello")},
+                              follow_redirects=False)
+        assert response.status_code == 303
+        path = response.headers["location"]
+        document_id = UUID(path.rsplit("/", 1)[1])
+
+    grant = {"csrf": form["csrf"], "email": f"{prefix}-view@example.test", "level": "download"}
+    for action in ("share", "revoke"):
+        with entry(action, actors["owner"], 400):
+            response = owner.post(f"{path}/{action}", data={**grant, "email": ""})
+            assert response.status_code == 400
+    with entry("share", actors["owner"], 303, actors["view"]):
+        assert owner.post(path + "/share", data=grant, follow_redirects=False).status_code == 303
+    for action, suffix in (("view", ""), ("view", "/preview"), ("download", "/download")):
+        with entry(action, actors["view"], 200):
+            assert viewer.get(path + suffix).status_code == 200
+    with entry("revoke", actors["owner"], 303, actors["view"]):
+        assert owner.post(path + "/revoke", data=grant, follow_redirects=False).status_code == 303
+    for action, suffix in (("view", "/preview"), ("download", "/download")):
+        with entry(action, actors["view"], 404):
+            assert viewer.get(path + suffix).status_code == 404
+    assert owner.get("/audit/verify").json()["valid"]
